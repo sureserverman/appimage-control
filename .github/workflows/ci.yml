@@ -25,6 +25,7 @@ jobs:
           pacman -S --noconfirm --needed \
             base-devel git \
             rust \
+            cmake \
             gtk4 libadwaita \
             pkgconf \
             xorg-server-xvfb \

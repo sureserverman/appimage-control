@@ -284,4 +284,40 @@ mod tests {
             &u("http://cdn.example/b")
         ));
     }
+
+    /// Downloads go through reqwest→rustls; rustls must use aws-lc-rs (not ring) so the
+    /// default key-exchange list includes hybrid post-quantum X25519MLKEM768.
+    #[test]
+    fn rustls_provider_is_aws_lc_rs_with_x25519mlkem768() {
+        let provider = rustls::crypto::aws_lc_rs::default_provider();
+        let kx_names: Vec<_> = provider
+            .kx_groups
+            .iter()
+            .map(|g| format!("{:?}", g.name()))
+            .collect();
+        assert!(
+            kx_names.iter().any(|n| n.contains("X25519MLKEM768")),
+            "expected X25519MLKEM768 in aws-lc-rs kx_groups, got {kx_names:?}"
+        );
+        assert_eq!(
+            kx_names.first().map(String::as_str),
+            Some("X25519MLKEM768"),
+            "prefer-post-quantum should put X25519MLKEM768 first; got {kx_names:?}"
+        );
+
+        // Building the download client must succeed with aws-lc-rs as the process default.
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+        let installed = rustls::crypto::CryptoProvider::get_default()
+            .expect("aws-lc-rs should be the process-default CryptoProvider");
+        let installed_names: Vec<_> = installed
+            .kx_groups
+            .iter()
+            .map(|g| format!("{:?}", g.name()))
+            .collect();
+        assert!(
+            installed_names.iter().any(|n| n.contains("X25519MLKEM768")),
+            "installed default provider missing X25519MLKEM768: {installed_names:?}"
+        );
+        http_client().expect("HTTP client builds with aws-lc-rs provider");
+    }
 }

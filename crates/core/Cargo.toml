@@ -12,7 +12,11 @@ blake3 = "1.8.4"
 dirs = "6"
 image = { version = "0.25", default-features = false, features = ["png"] }
 regex = "1"
-reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+# reqwest 0.13's `rustls` feature defaults to the aws-lc-rs crypto provider
+# (hybrid PQ X25519MLKEM768). 0.12's `rustls-tls` mapped to ring, which has no PQ.
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "rustls"] }
+# Direct rustls dep so feature unification enables prefer-post-quantum (X25519MLKEM768 first).
+rustls = { version = "0.23", default-features = false, features = ["std", "tls12", "aws-lc-rs", "prefer-post-quantum"] }
 ring = "0.17"
 semver = "1"
 serde = { version = "1", features = ["derive"] }
