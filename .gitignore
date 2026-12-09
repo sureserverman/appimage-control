@@ -14,6 +14,10 @@
 CLAUDE.md
 AGENTS.md
 .github/copilot-instructions.md
+# Vendored crate trees must keep every path listed in .cargo-checksum.json
+# (cargo vendor may ship CLAUDE.md / AGENTS.md inside upstream crates).
+!vendor/**/CLAUDE.md
+!vendor/**/AGENTS.md
 
 # ===== AI / Design Plans =====
 docs/plans/
